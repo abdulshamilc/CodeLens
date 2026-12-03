@@ -2,6 +2,7 @@
 // Progressive, beginner-friendly Hash Table visualizer with top explanation and step-by-step disclosure
 
 import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { DSVStepController } from "../../components/DSVStepController";
 import { DSV_COLORS } from "../../types";
 import {
@@ -211,16 +212,23 @@ export function HashTableVisualizer({ type = "chaining" }) {
                     <span className="text-slate-600 font-mono text-[11px] italic">empty</span>
                   ) : (
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      {bucket.map((entry, eIdx) => (
-                        <div
-                          key={eIdx}
-                          className="px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 font-mono text-xs flex items-center gap-1 shadow-sm"
-                        >
-                          <span className="font-bold text-white">{entry.key}</span>
-                          <span className="text-slate-500">:</span>
-                          <span className="text-indigo-400">{entry.val}</span>
-                        </div>
-                      ))}
+                      <AnimatePresence mode="popLayout">
+                        {bucket.map((entry, eIdx) => (
+                          <motion.div
+                            key={`${entry.key}-${eIdx}`}
+                            layout
+                            initial={{ opacity: 0, x: -12, scale: 0.85 }}
+                            animate={{ opacity: 1, x: 0, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.85 }}
+                            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                            className="px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 font-mono text-xs flex items-center gap-1 shadow-sm"
+                          >
+                            <span className="font-bold text-white">{entry.key}</span>
+                            <span className="text-slate-500">:</span>
+                            <span className="text-indigo-400">{entry.val}</span>
+                          </motion.div>
+                        ))}
+                      </AnimatePresence>
                     </div>
                   )}
                 </div>
@@ -236,11 +244,16 @@ export function HashTableVisualizer({ type = "chaining" }) {
               {(activeStep.slots || slots).map((entry, idx) => {
                 const isActive = activeStep.activeSlot === idx;
                 return (
-                  <div key={idx} className="flex flex-col items-center gap-1">
+                  <motion.div
+                    key={idx}
+                    animate={{ scale: isActive ? 1.07 : 1, y: isActive ? -4 : 0 }}
+                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    className="flex flex-col items-center gap-1"
+                  >
                     <div
-                      className={`w-16 h-14 rounded-xl border-2 flex flex-col items-center justify-center font-mono text-xs transition-all duration-300 shadow-sm ${
+                      className={`w-16 h-14 rounded-xl border-2 flex flex-col items-center justify-center font-mono text-xs transition-colors duration-200 shadow-sm ${
                         isActive
-                          ? "border-sky-400 bg-sky-950/70 text-sky-200 scale-105 shadow-md"
+                          ? "border-sky-400 bg-sky-950/70 text-sky-200 shadow-md"
                           : entry
                           ? "border-slate-700 bg-slate-900/80 text-slate-100"
                           : "border-dashed border-slate-800 bg-slate-950/40 text-slate-600"
@@ -256,7 +269,7 @@ export function HashTableVisualizer({ type = "chaining" }) {
                       )}
                     </div>
                     <span className="text-[10px] font-mono text-slate-500">[{idx}]</span>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>

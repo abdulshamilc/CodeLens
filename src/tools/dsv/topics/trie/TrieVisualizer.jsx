@@ -2,6 +2,7 @@
 // Progressive, beginner-friendly Trie visualizer with top explanation and step-by-step disclosure
 
 import React, { useState, useEffect, useMemo } from "react";
+import { motion } from "framer-motion";
 import { DSVStepController } from "../../components/DSVStepController";
 import { DSV_COLORS } from "../../types";
 import {
@@ -287,14 +288,19 @@ export function TrieVisualizer() {
               }
 
               return (
-                <g key={node.id} className="transition-all duration-300">
-                  <circle
+                <motion.g
+                  key={node.id}
+                  initial={{ opacity: 0, scale: 0.7 }}
+                  animate={{ opacity: 1, scale: isActive ? 1.12 : 1 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ transformOrigin: `${node.x}px ${node.y}px` }}
+                >
+                  <motion.circle
                     cx={node.x}
                     cy={node.y}
                     r={16}
-                    fill={fill}
-                    stroke={stroke}
-                    strokeWidth={isActive ? 3 : 2}
+                    animate={{ fill, stroke, strokeWidth: isActive ? 3 : 2 }}
+                    transition={{ duration: 0.22 }}
                   />
                   <text
                     x={node.x}
@@ -317,7 +323,7 @@ export function TrieVisualizer() {
                       strokeWidth={1}
                     />
                   )}
-                </g>
+                </motion.g>
               );
             })}
           </svg>

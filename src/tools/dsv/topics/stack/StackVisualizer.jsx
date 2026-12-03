@@ -2,6 +2,7 @@
 // Progressive, beginner-friendly Stack visualizer with top explanation and step-by-step disclosure
 
 import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { DSVStepController } from "../../components/DSVStepController";
 import { DSV_COLORS } from "../../types";
 import {
@@ -246,41 +247,61 @@ export function StackVisualizer({ type = "array-stack" }) {
             )}
 
             {/* Elements stacked vertically */}
-            {currentItems.map((val, idx) => {
-              const isTop = idx === currentItems.length - 1;
-              const status = activeStep.highlights?.[idx] || "default";
+            <AnimatePresence mode="popLayout">
+              {currentItems.map((val, idx) => {
+                const isTop = idx === currentItems.length - 1;
+                const status = activeStep.highlights?.[idx] || "default";
+                const animDuration = Math.min(0.4, Math.max(0.18, (speed / 1000) * 0.65));
 
-              let border = DSV_COLORS.default;
-              let bg = "rgba(15, 23, 42, 0.8)";
-              if (status === "newNode") {
-                border = DSV_COLORS.newNode;
-                bg = "rgba(168, 85, 247, 0.35)";
-              } else if (status === "deleted") {
-                border = DSV_COLORS.deleted;
-                bg = "rgba(239, 68, 68, 0.35)";
-              } else if (status === "found" || isTop) {
-                border = DSV_COLORS.found;
-                bg = "rgba(16, 185, 129, 0.25)";
-              }
+                let border = DSV_COLORS.default;
+                let bg = "rgba(15, 23, 42, 0.8)";
+                let yShift = 0;
+                let scale = 1;
+                if (status === "newNode") {
+                  border = DSV_COLORS.newNode;
+                  bg = "rgba(168, 85, 247, 0.35)";
+                  yShift = -4;
+                  scale = 1.03;
+                } else if (status === "deleted") {
+                  border = DSV_COLORS.deleted;
+                  bg = "rgba(239, 68, 68, 0.35)";
+                  yShift = -6;
+                  scale = 0.96;
+                } else if (status === "found" || isTop) {
+                  border = DSV_COLORS.found;
+                  bg = "rgba(16, 185, 129, 0.25)";
+                }
 
-              return (
-                <div
-                  key={idx}
-                  className="w-full my-1 px-3 py-2 rounded-xl border-2 font-mono flex items-center justify-between text-xs transition-all duration-300 shadow-sm relative"
-                  style={{ borderColor: border, backgroundColor: bg }}
-                >
-                  <span className="font-bold text-white text-sm">{val}</span>
-                  <div className="flex items-center gap-1">
-                    <span className="text-[10px] text-slate-500 font-mono">[{idx}]</span>
-                    {isTop && (
-                      <span className="text-[10px] font-bold text-emerald-400 px-1 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/60 animate-pulse">
-                        TOP
-                      </span>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+                return (
+                  <motion.div
+                    key={`${idx}-${val}`}
+                    layout
+                    initial={{ opacity: 0, y: -26, scale: 0.9 }}
+                    animate={{ opacity: 1, y: yShift, scale }}
+                    exit={{ opacity: 0, y: -28, scale: 0.88 }}
+                    transition={{
+                      layout: { duration: animDuration, ease: [0.22, 1, 0.36, 1] },
+                      duration: animDuration,
+                    }}
+                    className="w-full my-1 px-3 py-2 rounded-xl border-2 font-mono flex items-center justify-between text-xs shadow-sm relative"
+                    style={{ borderColor: border, backgroundColor: bg }}
+                  >
+                    <span className="font-bold text-white text-sm">{val}</span>
+                    <div className="flex items-center gap-1">
+                      <span className="text-[10px] text-slate-500 font-mono">[{idx}]</span>
+                      {isTop && (
+                        <motion.span
+                          layoutId="stack-top-badge"
+                          className="text-[10px] font-bold text-emerald-400 px-1 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/60"
+                        >
+                          TOP
+                        </motion.span>
+                      )}
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
           </div>
 
           <span className="text-[10px] font-mono text-slate-500 mt-2">

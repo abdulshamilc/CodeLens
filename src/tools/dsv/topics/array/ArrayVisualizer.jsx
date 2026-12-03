@@ -2,6 +2,7 @@
 // Progressive, beginner-friendly Array visualizer with top explanation and step-by-step disclosure
 
 import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { DSVStepController } from "../../components/DSVStepController";
 import { DSV_COLORS } from "../../types";
 import {
@@ -618,42 +619,66 @@ export function ArrayVisualizer({ type = "1d" }) {
         {/* 1D Array Canvas */}
         {type === "1d" && (
           <div className="flex items-center justify-center gap-2 py-4 px-2 min-w-max">
-            {currentArray.map((val, idx) => {
-              const status = activeStep.highlights?.[idx] || "default";
-              let border = DSV_COLORS.default;
-              let bg = "rgba(15, 23, 42, 0.7)";
-              let textColor = "text-slate-100";
+            <AnimatePresence mode="popLayout">
+              {currentArray.map((val, idx) => {
+                const status = activeStep.highlights?.[idx] || "default";
+                const animDuration = Math.min(0.4, Math.max(0.16, (speed / 1000) * 0.65));
+                let border = DSV_COLORS.default;
+                let bg = "rgba(15, 23, 42, 0.7)";
+                let textColor = "text-slate-100";
+                let yOffset = 0;
+                let scale = 1;
 
-              if (status === "active") {
-                border = DSV_COLORS.active;
-                bg = "rgba(56, 189, 248, 0.25)";
-                textColor = "text-sky-300";
-              } else if (status === "comparing") {
-                border = DSV_COLORS.comparing;
-                bg = "rgba(245, 158, 11, 0.25)";
-                textColor = "text-amber-300";
-              } else if (status === "found") {
-                border = DSV_COLORS.found;
-                bg = "rgba(16, 185, 129, 0.25)";
-                textColor = "text-emerald-300";
-              } else if (status === "deleted") {
-                border = DSV_COLORS.deleted;
-                bg = "rgba(239, 68, 68, 0.25)";
-                textColor = "text-rose-300";
-              }
+                if (status === "active") {
+                  border = DSV_COLORS.active;
+                  bg = "rgba(56, 189, 248, 0.25)";
+                  textColor = "text-sky-300";
+                  yOffset = -6;
+                  scale = 1.06;
+                } else if (status === "comparing") {
+                  border = DSV_COLORS.comparing;
+                  bg = "rgba(245, 158, 11, 0.25)";
+                  textColor = "text-amber-300";
+                  yOffset = -6;
+                  scale = 1.05;
+                } else if (status === "found") {
+                  border = DSV_COLORS.found;
+                  bg = "rgba(16, 185, 129, 0.25)";
+                  textColor = "text-emerald-300";
+                  yOffset = -8;
+                  scale = 1.08;
+                } else if (status === "deleted") {
+                  border = DSV_COLORS.deleted;
+                  bg = "rgba(239, 68, 68, 0.25)";
+                  textColor = "text-rose-300";
+                  yOffset = 6;
+                  scale = 0.94;
+                }
 
-              return (
-                <div key={idx} className="flex flex-col items-center gap-1.5">
-                  <div
-                    className="w-12 h-12 rounded-xl border-2 flex items-center justify-center font-mono font-bold text-sm shadow-sm transition-all duration-300"
-                    style={{ borderColor: border, backgroundColor: bg }}
+                return (
+                  <motion.div
+                    key={`${idx}-${val}`}
+                    layout
+                    initial={{ opacity: 0, y: -14, scale: 0.86 }}
+                    animate={{ opacity: 1, y: yOffset, scale }}
+                    exit={{ opacity: 0, y: 14, scale: 0.82 }}
+                    transition={{
+                      layout: { duration: animDuration, ease: [0.22, 1, 0.36, 1] },
+                      duration: animDuration,
+                    }}
+                    className="flex flex-col items-center gap-1.5"
                   >
-                    <span className={textColor}>{val !== null ? val : "∅"}</span>
-                  </div>
-                  <span className="text-[10px] font-mono text-slate-500">[{idx}]</span>
-                </div>
-              );
-            })}
+                    <div
+                      className="w-12 h-12 rounded-xl border-2 flex items-center justify-center font-mono font-bold text-sm shadow-sm transition-colors duration-200"
+                      style={{ borderColor: border, backgroundColor: bg }}
+                    >
+                      <span className={textColor}>{val !== null ? val : "∅"}</span>
+                    </div>
+                    <span className="text-[10px] font-mono text-slate-500">[{idx}]</span>
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
           </div>
         )}
 
@@ -666,11 +691,16 @@ export function ArrayVisualizer({ type = "1d" }) {
                   const isActive =
                     activeStep.activeCell?.row === r && activeStep.activeCell?.col === c;
                   return (
-                    <div
+                    <motion.div
                       key={`${r}-${c}`}
-                      className={`w-14 h-14 rounded-xl border-2 flex flex-col items-center justify-center font-mono text-xs shadow-sm transition-all duration-300 ${
+                      animate={{
+                        scale: isActive ? 1.08 : 1,
+                        y: isActive ? -3 : 0,
+                      }}
+                      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                      className={`w-14 h-14 rounded-xl border-2 flex flex-col items-center justify-center font-mono text-xs shadow-sm transition-colors duration-200 ${
                         isActive
-                          ? "border-sky-400 bg-sky-950/60 text-sky-200 shadow-md scale-105"
+                          ? "border-sky-400 bg-sky-950/60 text-sky-200 shadow-md"
                           : "border-slate-800 bg-slate-900/60 text-slate-300"
                       }`}
                     >
@@ -678,7 +708,7 @@ export function ArrayVisualizer({ type = "1d" }) {
                       <span className="text-[9px] text-slate-500">
                         [{r},{c}]
                       </span>
-                    </div>
+                    </motion.div>
                   );
                 })
               )}
@@ -699,38 +729,52 @@ export function ArrayVisualizer({ type = "1d" }) {
             </div>
 
             <div className="flex items-center justify-center gap-1.5 flex-wrap p-3 rounded-xl border border-slate-800 bg-slate-900/40 w-full min-h-[64px]">
-              {Array.from({ length: activeStep.capacity || dynCap }).map((_, idx) => {
-                const hasItem = idx < currentArray.length;
-                const val = currentArray[idx];
-                const status = activeStep.highlights?.[idx] || "default";
+              <AnimatePresence mode="popLayout">
+                {Array.from({ length: activeStep.capacity || dynCap }).map((_, idx) => {
+                  const hasItem = idx < currentArray.length;
+                  const val = currentArray[idx];
+                  const status = activeStep.highlights?.[idx] || "default";
 
-                let border = DSV_COLORS.default;
-                let bg = "rgba(15, 23, 42, 0.4)";
-                if (status === "active") {
-                  border = DSV_COLORS.active;
-                  bg = "rgba(56, 189, 248, 0.3)";
-                } else if (status === "newNode") {
-                  border = DSV_COLORS.newNode;
-                  bg = "rgba(168, 85, 247, 0.3)";
-                }
+                  let border = DSV_COLORS.default;
+                  let bg = "rgba(15, 23, 42, 0.4)";
+                  if (status === "active") {
+                    border = DSV_COLORS.active;
+                    bg = "rgba(56, 189, 248, 0.3)";
+                  } else if (status === "newNode") {
+                    border = DSV_COLORS.newNode;
+                    bg = "rgba(168, 85, 247, 0.3)";
+                  }
 
-                return (
-                  <div key={idx} className="flex flex-col items-center gap-1">
-                    <div
-                      className={`w-11 h-11 rounded-lg border-2 flex items-center justify-center font-mono font-bold text-xs transition-all duration-300 ${
-                        hasItem ? "text-slate-100" : "text-slate-600 border-dashed border-slate-800"
-                      }`}
-                      style={{
-                        borderColor: hasItem ? border : undefined,
-                        backgroundColor: hasItem ? bg : undefined,
+                  return (
+                    <motion.div
+                      key={idx}
+                      layout
+                      initial={{ opacity: 0, scale: 0.82 }}
+                      animate={{
+                        opacity: 1,
+                        scale: status === "active" || status === "newNode" ? 1.07 : 1,
+                        y: status === "newNode" ? -4 : 0,
                       }}
+                      exit={{ opacity: 0, scale: 0.8 }}
+                      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                      className="flex flex-col items-center gap-1"
                     >
-                      {hasItem ? val : "—"}
-                    </div>
-                    <span className="text-[9px] font-mono text-slate-500">[{idx}]</span>
-                  </div>
-                );
-              })}
+                      <div
+                        className={`w-11 h-11 rounded-lg border-2 flex items-center justify-center font-mono font-bold text-xs transition-colors duration-200 ${
+                          hasItem ? "text-slate-100" : "text-slate-600 border-dashed border-slate-800"
+                        }`}
+                        style={{
+                          borderColor: hasItem ? border : undefined,
+                          backgroundColor: hasItem ? bg : undefined,
+                        }}
+                      >
+                        {hasItem ? val : "—"}
+                      </div>
+                      <span className="text-[9px] font-mono text-slate-500">[{idx}]</span>
+                    </motion.div>
+                  );
+                })}
+              </AnimatePresence>
             </div>
           </div>
         )}

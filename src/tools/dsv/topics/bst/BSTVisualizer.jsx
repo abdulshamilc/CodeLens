@@ -2,6 +2,7 @@
 // Progressive, beginner-friendly BST visualizer with top explanation and step-by-step disclosure
 
 import React, { useState, useEffect, useMemo } from "react";
+import { motion } from "framer-motion";
 import { DSVStepController } from "../../components/DSVStepController";
 import { DSV_COLORS } from "../../types";
 import {
@@ -255,12 +256,11 @@ export function BSTVisualizer() {
           <svg className="w-full h-[280px]" viewBox="0 0 600 280">
             {/* Edges */}
             {edges.map((e) => (
-              <line
+              <motion.line
                 key={e.id}
-                x1={e.x1}
-                y1={e.y1}
-                x2={e.x2}
-                y2={e.y2}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1, x1: e.x1, y1: e.y1, x2: e.x2, y2: e.y2 }}
+                transition={{ duration: 0.25 }}
                 stroke="#334155"
                 strokeWidth="2"
                 strokeDasharray="4 2"
@@ -280,14 +280,17 @@ export function BSTVisualizer() {
               }
 
               return (
-                <g key={node.id} className="transition-all duration-300">
-                  <circle
-                    cx={node.x}
-                    cy={node.y}
+                <motion.g
+                  key={node.id}
+                  initial={{ opacity: 0, scale: 0.7 }}
+                  animate={{ opacity: 1, scale: isActive ? 1.12 : 1 }}
+                  transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ transformOrigin: `${node.x}px ${node.y}px` }}
+                >
+                  <motion.circle
+                    animate={{ cx: node.x, cy: node.y, fill, stroke, strokeWidth: isActive ? 3 : 2 }}
+                    transition={{ duration: 0.25 }}
                     r={18}
-                    fill={fill}
-                    stroke={stroke}
-                    strokeWidth={isActive ? 3 : 2}
                   />
                   <text
                     x={node.x}
@@ -300,7 +303,7 @@ export function BSTVisualizer() {
                   >
                     {node.val}
                   </text>
-                </g>
+                </motion.g>
               );
             })}
           </svg>

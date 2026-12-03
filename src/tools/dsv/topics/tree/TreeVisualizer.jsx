@@ -2,6 +2,7 @@
 // Highly animated Binary Tree visualizer with glowing edge paths, traveling orb, and step-by-step traversal order
 
 import React, { useState, useEffect, useMemo } from "react";
+import { motion } from "framer-motion";
 import { DSVStepController } from "../../components/DSVStepController";
 import {
   getTreePreset,
@@ -145,30 +146,38 @@ export function TreeVisualizer({ type = "balanced" }) {
             {edges.map((e) => {
               const isEdgeActive = activeStep.activeEdgeId === e.id;
               return (
-                <line
+                <motion.line
                   key={e.id}
                   x1={e.x1}
                   y1={e.y1}
                   x2={e.x2}
                   y2={e.y2}
-                  stroke={isEdgeActive ? "#38bdf8" : "#334155"}
-                  strokeWidth={isEdgeActive ? 3.5 : 2}
-                  className="transition-colors duration-300"
+                  animate={{
+                    stroke: isEdgeActive ? "#38bdf8" : "#334155",
+                    strokeWidth: isEdgeActive ? 3.5 : 2,
+                  }}
+                  transition={{ duration: 0.25 }}
                 />
               );
             })}
 
             {/* Traveling Orb */}
             {activeNodeCoord && (
-              <circle
-                cx={activeNodeCoord.x}
-                cy={activeNodeCoord.y}
+              <motion.circle
+                initial={false}
+                animate={{
+                  cx: activeNodeCoord.x,
+                  cy: activeNodeCoord.y,
+                }}
+                transition={{
+                  duration: Math.min(0.42, Math.max(0.18, (speed / 1000) * 0.65)),
+                  ease: [0.22, 1, 0.36, 1],
+                }}
                 r={23}
                 fill="none"
                 stroke="#38bdf8"
                 strokeWidth="2.5"
                 strokeDasharray="4 2"
-                className="animate-spin"
               />
             )}
 
@@ -189,14 +198,18 @@ export function TreeVisualizer({ type = "balanced" }) {
               }
 
               return (
-                <g key={node.id} className="transition-all duration-300">
-                  <circle
+                <motion.g
+                  key={node.id}
+                  animate={{ scale: isActive ? 1.1 : 1 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ transformOrigin: `${node.x}px ${node.y}px` }}
+                >
+                  <motion.circle
                     cx={node.x}
                     cy={node.y}
                     r={18}
-                    fill={fill}
-                    stroke={stroke}
-                    strokeWidth={isActive ? 3 : 2}
+                    animate={{ fill, stroke, strokeWidth: isActive ? 3 : 2 }}
+                    transition={{ duration: 0.22 }}
                   />
                   <text
                     x={node.x}
@@ -222,7 +235,7 @@ export function TreeVisualizer({ type = "balanced" }) {
                       #{visitOrderIdx + 1}
                     </text>
                   )}
-                </g>
+                </motion.g>
               );
             })}
           </svg>

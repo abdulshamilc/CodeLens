@@ -2,6 +2,7 @@
 // Progressive, beginner-friendly Queue visualizer with top explanation and step-by-step disclosure
 
 import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { DSVStepController } from "../../components/DSVStepController";
 import { DSV_COLORS } from "../../types";
 import {
@@ -340,52 +341,72 @@ export function QueueVisualizer({ type = "simple" }) {
                 Queue is empty (FRONT = -1, REAR = -1)
               </span>
             ) : (
-              currentList.map((item, idx) => {
-                const val = typeof item === "object" ? item.val : item;
-                const prio = typeof item === "object" ? item.priority : null;
-                const isFront = idx === 0;
-                const isRear = idx === currentList.length - 1;
-                const status = activeStep.highlights?.[idx] || "default";
+              <AnimatePresence mode="popLayout">
+                {currentList.map((item, idx) => {
+                  const val = typeof item === "object" ? item.val : item;
+                  const prio = typeof item === "object" ? item.priority : null;
+                  const isFront = idx === 0;
+                  const isRear = idx === currentList.length - 1;
+                  const status = activeStep.highlights?.[idx] || "default";
+                  const animDuration = Math.min(0.4, Math.max(0.16, (speed / 1000) * 0.65));
 
-                let border = DSV_COLORS.default;
-                let bg = "rgba(15, 23, 42, 0.7)";
-                if (status === "newNode") {
-                  border = DSV_COLORS.newNode;
-                  bg = "rgba(168, 85, 247, 0.25)";
-                } else if (status === "deleted") {
-                  border = DSV_COLORS.deleted;
-                  bg = "rgba(239, 68, 68, 0.25)";
-                }
+                  let border = DSV_COLORS.default;
+                  let bg = "rgba(15, 23, 42, 0.7)";
+                  let yShift = 0;
+                  let scale = 1;
+                  if (status === "newNode") {
+                    border = DSV_COLORS.newNode;
+                    bg = "rgba(168, 85, 247, 0.25)";
+                    yShift = -6;
+                    scale = 1.06;
+                  } else if (status === "deleted") {
+                    border = DSV_COLORS.deleted;
+                    bg = "rgba(239, 68, 68, 0.25)";
+                    yShift = 6;
+                    scale = 0.94;
+                  }
 
-                return (
-                  <div key={idx} className="flex flex-col items-center gap-1">
-                    <div className="h-4 flex items-center justify-center">
-                      {isFront && (
-                        <span className="text-[10px] font-mono font-bold text-emerald-400 px-1 rounded bg-emerald-950/60 border border-emerald-800/60">
-                          FRONT
-                        </span>
-                      )}
-                      {isRear && !isFront && (
-                        <span className="text-[10px] font-mono font-bold text-amber-400 px-1 rounded bg-amber-950/60 border border-amber-800/60">
-                          REAR
-                        </span>
-                      )}
-                    </div>
-
-                    <div
-                      className="w-14 h-14 rounded-xl border-2 flex flex-col items-center justify-center font-mono shadow-sm transition-all duration-300"
-                      style={{ borderColor: border, backgroundColor: bg }}
+                  return (
+                    <motion.div
+                      key={`${idx}-${val}-${prio ?? ""}`}
+                      layout
+                      initial={{ opacity: 0, x: 20, scale: 0.85 }}
+                      animate={{ opacity: 1, x: 0, y: yShift, scale }}
+                      exit={{ opacity: 0, x: -24, scale: 0.85 }}
+                      transition={{
+                        layout: { duration: animDuration, ease: [0.22, 1, 0.36, 1] },
+                        duration: animDuration,
+                      }}
+                      className="flex flex-col items-center gap-1"
                     >
-                      <span className="font-bold text-white text-sm">{val}</span>
-                      {prio !== null && (
-                        <span className="text-[9px] text-amber-400 font-bold">p:{prio}</span>
-                      )}
-                    </div>
+                      <div className="h-4 flex items-center justify-center">
+                        {isFront && (
+                          <span className="text-[10px] font-mono font-bold text-emerald-400 px-1 rounded bg-emerald-950/60 border border-emerald-800/60">
+                            FRONT
+                          </span>
+                        )}
+                        {isRear && !isFront && (
+                          <span className="text-[10px] font-mono font-bold text-amber-400 px-1 rounded bg-amber-950/60 border border-amber-800/60">
+                            REAR
+                          </span>
+                        )}
+                      </div>
 
-                    <span className="text-[10px] font-mono text-slate-500">[{idx}]</span>
-                  </div>
-                );
-              })
+                      <div
+                        className="w-14 h-14 rounded-xl border-2 flex flex-col items-center justify-center font-mono shadow-sm transition-colors duration-200"
+                        style={{ borderColor: border, backgroundColor: bg }}
+                      >
+                        <span className="font-bold text-white text-sm">{val}</span>
+                        {prio !== null && (
+                          <span className="text-[9px] text-amber-400 font-bold">p:{prio}</span>
+                        )}
+                      </div>
+
+                      <span className="text-[10px] font-mono text-slate-500">[{idx}]</span>
+                    </motion.div>
+                  );
+                })}
+              </AnimatePresence>
             )}
           </div>
         )}

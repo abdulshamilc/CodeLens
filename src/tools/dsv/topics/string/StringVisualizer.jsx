@@ -2,6 +2,7 @@
 // Progressive, beginner-friendly String visualizer with top explanation and step-by-step disclosure
 
 import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { DSVStepController } from "../../components/DSVStepController";
 import { DSV_COLORS } from "../../types";
 import {
@@ -199,31 +200,44 @@ export function StringVisualizer({ type = "char-array" }) {
             let border = DSV_COLORS.default;
             let bg = "rgba(15, 23, 42, 0.7)";
             let textColor = "text-slate-100";
+            let yOffset = 0;
+            let scale = 1;
 
             if (status === "active") {
               border = DSV_COLORS.active;
               bg = "rgba(56, 189, 248, 0.25)";
               textColor = "text-sky-300";
+              yOffset = -6;
+              scale = 1.06;
             } else if (status === "found") {
               border = DSV_COLORS.found;
               bg = "rgba(16, 185, 129, 0.25)";
               textColor = "text-emerald-300";
+              yOffset = -8;
+              scale = 1.08;
             } else if (status === "deleted") {
               border = DSV_COLORS.deleted;
               bg = "rgba(239, 68, 68, 0.25)";
               textColor = "text-rose-300";
+              yOffset = 4;
+              scale = 0.95;
             }
 
             return (
-              <div key={idx} className="flex flex-col items-center gap-1">
+              <motion.div
+                key={idx}
+                animate={{ y: yOffset, scale }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="flex flex-col items-center gap-1"
+              >
                 <div
-                  className="w-11 h-11 rounded-xl border-2 flex items-center justify-center font-mono font-bold text-sm shadow-sm transition-all duration-300"
+                  className="w-11 h-11 rounded-xl border-2 flex items-center justify-center font-mono font-bold text-sm shadow-sm transition-colors duration-200"
                   style={{ borderColor: border, backgroundColor: bg }}
                 >
                   <span className={textColor}>{ch}</span>
                 </div>
                 <span className="text-[10px] font-mono text-slate-500">[{idx}]</span>
-              </div>
+              </motion.div>
             );
           })}
         </div>
@@ -231,16 +245,23 @@ export function StringVisualizer({ type = "char-array" }) {
         {/* Frequency Table */}
         {type === "frequency" && activeStep.freq && (
           <div className="flex items-center gap-2 flex-wrap border-t border-slate-800/80 pt-3">
-            {Object.entries(activeStep.freq).map(([k, count]) => (
-              <div
-                key={k}
-                className="px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-900 font-mono text-xs flex items-center gap-1.5"
-              >
-                <strong className="text-white">'{k}'</strong>
-                <span className="text-slate-500">→</span>
-                <span className="text-amber-400 font-bold">{count}</span>
-              </div>
-            ))}
+            <AnimatePresence mode="popLayout">
+              {Object.entries(activeStep.freq).map(([k, count]) => (
+                <motion.div
+                  key={k}
+                  layout
+                  initial={{ opacity: 0, scale: 0.85 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.85 }}
+                  transition={{ duration: 0.2 }}
+                  className="px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-900 font-mono text-xs flex items-center gap-1.5"
+                >
+                  <strong className="text-white">'{k}'</strong>
+                  <span className="text-slate-500">→</span>
+                  <span className="text-amber-400 font-bold">{count}</span>
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
         )}
       </div>

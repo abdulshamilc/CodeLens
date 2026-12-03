@@ -3,6 +3,7 @@
 // and animated pointer link directions (forward →, reversed ←, severed ⤬).
 
 import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { DSVStepController } from "../../components/DSVStepController";
 import {
   generateInsertHeadSteps,
@@ -303,31 +304,40 @@ export function LinkedListVisualizer({ type = "singly" }) {
       {/* ── 4. THE CANVAS (Pointers + Animated Link Directions) ── */}
       <div className="w-full min-h-[260px] p-6 rounded-2xl border border-slate-800 bg-slate-950/80 flex flex-col items-center justify-center gap-4 overflow-x-auto shadow-inner relative">
         {/* Pending Newly Allocated Node */}
-        {activeStep.pendingNode && (
-          <div className="flex flex-col items-center mb-1 animate-bounce">
-            <span className="text-[10px] font-mono text-purple-400 font-bold mb-0.5">
-              Newly Allocated Node in Memory
-            </span>
-            <div className="flex items-center rounded-xl border-2 border-purple-500 bg-purple-950/80 font-mono text-xs overflow-hidden shadow-lg">
-              {isDoubly && (
-                <span className="px-2 py-1.5 bg-slate-900 border-r border-slate-800 text-slate-400">
-                  prev
+        <AnimatePresence>
+          {activeStep.pendingNode && (
+            <motion.div
+              key={`pending-${activeStep.pendingNode.id || activeStep.pendingNode.data}`}
+              initial={{ opacity: 0, y: -18, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.9 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col items-center mb-1"
+            >
+              <span className="text-[10px] font-mono text-purple-400 font-bold mb-0.5">
+                Newly Allocated Node in Memory
+              </span>
+              <div className="flex items-center rounded-xl border-2 border-purple-500 bg-purple-950/80 font-mono text-xs overflow-hidden shadow-lg">
+                {isDoubly && (
+                  <span className="px-2 py-1.5 bg-slate-900 border-r border-slate-800 text-slate-400">
+                    prev
+                  </span>
+                )}
+                <span className="px-4 py-2 font-bold text-white text-sm">
+                  {activeStep.pendingNode.data}
+                </span>
+                <span className="px-2 py-1.5 bg-slate-900 border-l border-slate-800 text-indigo-400">
+                  next {activeStep.pendingNextTo ? "➔" : "⦸"}
+                </span>
+              </div>
+              {activeStep.pendingNextTo && (
+                <span className="text-[10px] text-emerald-400 font-mono mt-0.5 animate-pulse">
+                  ↓ linking into HEAD ↓
                 </span>
               )}
-              <span className="px-4 py-2 font-bold text-white text-sm">
-                {activeStep.pendingNode.data}
-              </span>
-              <span className="px-2 py-1.5 bg-slate-900 border-l border-slate-800 text-indigo-400">
-                next {activeStep.pendingNextTo ? "➔" : "⦸"}
-              </span>
-            </div>
-            {activeStep.pendingNextTo && (
-              <span className="text-[10px] text-emerald-400 font-mono mt-0.5 animate-pulse">
-                ↓ linking into HEAD ↓
-              </span>
-            )}
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* The Node Chain */}
         {currentNodes.length === 0 ? (
@@ -336,125 +346,148 @@ export function LinkedListVisualizer({ type = "singly" }) {
           </div>
         ) : (
           <div className="flex items-center justify-start gap-1 py-4 px-2 min-w-max">
-            {currentNodes.map((node, idx) => {
-              const isHead = pointers.head === idx;
-              const isTail = pointers.tail === idx;
-              const isCurr = pointers.curr === idx;
-              const isPrev = pointers.prev === idx;
-              const isNext = pointers.next === idx;
-              const isDeleting = activeStep.deletingIdx === idx;
+            <AnimatePresence mode="popLayout">
+              {currentNodes.map((node, idx) => {
+                const isHead = pointers.head === idx;
+                const isTail = pointers.tail === idx;
+                const isCurr = pointers.curr === idx;
+                const isPrev = pointers.prev === idx;
+                const isNext = pointers.next === idx;
+                const isDeleting = activeStep.deletingIdx === idx;
 
-              // Arrow direction leading OUT of this node
-              const arrowDir = arrowDirections[idx] || "forward";
-              const isFlipping = activeStep.flippingIdx === idx;
-              const isSevered = activeStep.severingEdge === idx;
+                // Arrow direction leading OUT of this node
+                const arrowDir = arrowDirections[idx] || "forward";
+                const isFlipping = activeStep.flippingIdx === idx;
+                const isSevered = activeStep.severingEdge === idx;
+                const animDuration = Math.min(0.45, Math.max(0.18, (speed / 1000) * 0.65));
 
-              return (
-                <React.Fragment key={node.id}>
-                  <div className="flex flex-col items-center gap-1.5">
-                    {/* Live Pointer Badges Floating Above Node */}
-                    <div className="h-6 flex items-center justify-center gap-1">
-                      {isHead && (
-                        <span className="text-[10px] font-mono font-bold text-emerald-300 px-1.5 py-0.5 rounded-full bg-emerald-950 border border-emerald-600 shadow-sm animate-pulse">
-                          HEAD ↓
-                        </span>
-                      )}
-                      {isCurr && (
-                        <span className="text-[10px] font-mono font-bold text-amber-300 px-1.5 py-0.5 rounded-full bg-amber-950 border border-amber-500 shadow-sm animate-bounce">
-                          CURR ↓
-                        </span>
-                      )}
-                      {isPrev && (
-                        <span className="text-[10px] font-mono font-bold text-purple-300 px-1.5 py-0.5 rounded-full bg-purple-950 border border-purple-500 shadow-sm">
-                          PREV ↓
-                        </span>
-                      )}
-                      {isNext && (
-                        <span className="text-[10px] font-mono font-bold text-sky-300 px-1.5 py-0.5 rounded-full bg-sky-950 border border-sky-500 shadow-sm">
-                          NEXT ↓
-                        </span>
-                      )}
-                      {isTail && !isHead && (
-                        <span className="text-[10px] font-mono font-bold text-amber-400 px-1.5 py-0.5 rounded-full bg-amber-950/60 border border-amber-800">
-                          TAIL ↓
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Node Box with Center Dividing Line (Left: Data, Right: Next Pointer) */}
-                    <div
-                      className={`flex items-stretch rounded-xl border-2 font-mono text-xs overflow-hidden shadow-md transition-all duration-300 ${
-                        isDeleting
-                          ? "border-rose-500 bg-rose-950/70 text-rose-200 scale-95"
-                          : isCurr
-                          ? "border-amber-400 bg-amber-950/50 shadow-amber-500/20 scale-105"
-                          : isHead
-                          ? "border-emerald-500 bg-emerald-950/30"
-                          : "border-slate-700 bg-slate-900/80"
-                      }`}
-                    >
-                      {isDoubly && (
-                        <>
-                          <span className="px-2 py-2 bg-slate-950 text-slate-400 text-[10px] flex items-center justify-center">
-                            prev
+                return (
+                  <motion.div
+                    key={node.id}
+                    layout
+                    initial={{ opacity: 0, scale: 0.85, y: -14 }}
+                    animate={{
+                      opacity: isDeleting ? 0.55 : 1,
+                      scale: isDeleting ? 0.92 : isCurr ? 1.05 : 1,
+                      y: isCurr ? -6 : 0,
+                    }}
+                    exit={{ opacity: 0, scale: 0.8, y: -18 }}
+                    transition={{
+                      layout: { duration: animDuration, ease: [0.22, 1, 0.36, 1] },
+                      duration: Math.min(0.28, animDuration),
+                    }}
+                    className="flex items-center gap-1"
+                  >
+                    <div className="flex flex-col items-center gap-1.5">
+                      {/* Live Pointer Badges Floating Above Node */}
+                      <div className="h-6 flex items-center justify-center gap-1">
+                        {isHead && (
+                          <span className="text-[10px] font-mono font-bold text-emerald-300 px-1.5 py-0.5 rounded-full bg-emerald-950 border border-emerald-600 shadow-sm">
+                            HEAD ↓
                           </span>
-                          <div className="w-[1.5px] bg-slate-700 self-stretch" />
-                        </>
-                      )}
+                        )}
+                        {isCurr && (
+                          <span className="text-[10px] font-mono font-bold text-amber-300 px-1.5 py-0.5 rounded-full bg-amber-950 border border-amber-500 shadow-sm">
+                            CURR ↓
+                          </span>
+                        )}
+                        {isPrev && (
+                          <span className="text-[10px] font-mono font-bold text-purple-300 px-1.5 py-0.5 rounded-full bg-purple-950 border border-purple-500 shadow-sm">
+                            PREV ↓
+                          </span>
+                        )}
+                        {isNext && (
+                          <span className="text-[10px] font-mono font-bold text-sky-300 px-1.5 py-0.5 rounded-full bg-sky-950 border border-sky-500 shadow-sm">
+                            NEXT ↓
+                          </span>
+                        )}
+                        {isTail && !isHead && (
+                          <span className="text-[10px] font-mono font-bold text-amber-400 px-1.5 py-0.5 rounded-full bg-amber-950/60 border border-amber-800">
+                            TAIL ↓
+                          </span>
+                        )}
+                      </div>
 
-                      {/* Left: Value / Data */}
-                      <span className="px-4 py-2 font-bold text-white text-base flex items-center justify-center min-w-[36px]">
-                        {node.data}
-                      </span>
+                      {/* Node Box with Center Dividing Line (Left: Data, Right: Next Pointer) */}
+                      <div
+                        className={`flex items-stretch rounded-xl border-2 font-mono text-xs overflow-hidden shadow-md transition-colors duration-200 ${
+                          isDeleting
+                            ? "border-rose-500 bg-rose-950/70 text-rose-200"
+                            : isCurr
+                            ? "border-amber-400 bg-amber-950/50 shadow-amber-500/20"
+                            : isHead
+                            ? "border-emerald-500 bg-emerald-950/30"
+                            : "border-slate-700 bg-slate-900/80"
+                        }`}
+                      >
+                        {isDoubly && (
+                          <>
+                            <span className="px-2 py-2 bg-slate-950 text-slate-400 text-[10px] flex items-center justify-center">
+                              prev
+                            </span>
+                            <div className="w-[1.5px] bg-slate-700 self-stretch" />
+                          </>
+                        )}
 
-                      {/* Center Divider Line */}
-                      <div className="w-[2px] bg-slate-700/90 self-stretch" />
-
-                      {/* Right: Next Pointer */}
-                      <span className="px-3 py-2 bg-slate-950 flex items-center justify-center text-indigo-400 text-[11px] font-semibold gap-1">
-                        <span>next</span>
-                        <span className="text-sky-400">●</span>
-                      </span>
-                    </div>
-
-                    <span className="text-[10px] font-mono text-slate-500">[{idx}]</span>
-                  </div>
-
-                  {/* Forward, Reversed, or Severed Pointer Arrow */}
-                  {idx < currentNodes.length - 1 && (
-                    <div className="flex flex-col items-center px-1">
-                      {isSevered ? (
-                        <span className="text-xs font-mono font-bold text-rose-500 animate-pulse">
-                          ✕ (severed)
+                        {/* Left: Value / Data */}
+                        <span className="px-4 py-2 font-bold text-white text-base flex items-center justify-center min-w-[36px]">
+                          {node.data}
                         </span>
-                      ) : (
-                        <span
-                          className={`text-lg font-black transition-all duration-300 ${
-                            isFlipping
-                              ? "text-orange-400 scale-125 animate-pulse"
-                              : arrowDir === "backward"
-                              ? "text-amber-400"
-                              : "text-indigo-400"
-                          }`}
-                        >
-                          {arrowDir === "backward" ? "←" : isDoubly ? "⇄" : "→"}
-                        </span>
-                      )}
-                    </div>
-                  )}
 
-                  {/* NULL Terminator at end */}
-                  {idx === currentNodes.length - 1 && !isCircular && (
-                    <div className="flex items-center gap-1 pl-2">
-                      <span className="text-sm font-bold text-slate-500">→</span>
-                      <span className="font-mono text-[10px] text-slate-500 px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800">
-                        NULL
-                      </span>
+                        {/* Center Divider Line */}
+                        <div className="w-[2px] bg-slate-700/90 self-stretch" />
+
+                        {/* Right: Next Pointer */}
+                        <span className="px-3 py-2 bg-slate-950 flex items-center justify-center text-indigo-400 text-[11px] font-semibold gap-1">
+                          <span>next</span>
+                          <span className="text-sky-400">●</span>
+                        </span>
+                      </div>
+
+                      <span className="text-[10px] font-mono text-slate-500">[{idx}]</span>
                     </div>
-                  )}
-                </React.Fragment>
-              );
-            })}
+
+                    {/* Forward, Reversed, or Severed Pointer Arrow */}
+                    {idx < currentNodes.length - 1 && (
+                      <div className="flex flex-col items-center px-1">
+                        {isSevered ? (
+                          <span className="text-xs font-mono font-bold text-rose-500 animate-pulse">
+                            ✕ (severed)
+                          </span>
+                        ) : (
+                          <motion.span
+                            animate={{
+                              scale: isFlipping ? 1.25 : 1,
+                              rotate: arrowDir === "backward" ? 180 : 0,
+                            }}
+                            transition={{ duration: 0.25 }}
+                            className={`text-lg font-black inline-block ${
+                              isFlipping
+                                ? "text-orange-400"
+                                : arrowDir === "backward"
+                                ? "text-amber-400"
+                                : "text-indigo-400"
+                            }`}
+                          >
+                            {isDoubly ? "⇄" : "→"}
+                          </motion.span>
+                        )}
+                      </div>
+                    )}
+
+                    {/* NULL Terminator at end */}
+                    {idx === currentNodes.length - 1 && !isCircular && (
+                      <div className="flex items-center gap-1 pl-2">
+                        <span className="text-sm font-bold text-slate-500">→</span>
+                        <span className="font-mono text-[10px] text-slate-500 px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800">
+                          NULL
+                        </span>
+                      </div>
+                    )}
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
           </div>
         )}
 

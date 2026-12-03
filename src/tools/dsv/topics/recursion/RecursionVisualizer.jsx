@@ -2,6 +2,7 @@
 // Progressive, beginner-friendly Recursion visualizer with top explanation and step-by-step disclosure
 
 import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { DSVStepController } from "../../components/DSVStepController";
 import {
   generateFactorialSteps,
@@ -141,21 +142,28 @@ export function RecursionVisualizer({ type = "factorial" }) {
       {/* ── 4. THE CANVAS (Call Stack Frames) ── */}
       <div className="w-full min-h-[260px] p-6 rounded-2xl border border-slate-800 bg-slate-950/80 flex flex-col items-center justify-center shadow-inner">
         <div className="flex flex-col-reverse items-center gap-2 w-64 p-3 border-x-2 border-b-2 border-indigo-700/80 rounded-b-xl bg-slate-900/40 min-h-[210px] justify-start shadow-md">
-          {(activeStep.frames || []).map((frame, idx) => (
-            <div
-              key={idx}
-              className={`w-full p-2.5 rounded-lg border-2 font-mono text-xs flex items-center justify-between transition-all duration-300 shadow-sm ${
-                frame.resolved
-                  ? "border-emerald-500 bg-emerald-950/70 text-emerald-200"
-                  : "border-sky-500 bg-sky-950/70 text-sky-200"
-              }`}
-            >
-              <span className="font-bold">{frame.name}</span>
-              <span className="text-[11px] font-bold">
-                {frame.resolved ? `returns ${frame.returnVal}` : "waiting..."}
-              </span>
-            </div>
-          ))}
+          <AnimatePresence mode="popLayout">
+            {(activeStep.frames || []).map((frame, idx) => (
+              <motion.div
+                key={`${idx}-${frame.name}`}
+                layout
+                initial={{ opacity: 0, y: -22, scale: 0.9 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -22, scale: 0.9 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className={`w-full p-2.5 rounded-lg border-2 font-mono text-xs flex items-center justify-between transition-colors duration-200 shadow-sm ${
+                  frame.resolved
+                    ? "border-emerald-500 bg-emerald-950/70 text-emerald-200"
+                    : "border-sky-500 bg-sky-950/70 text-sky-200"
+                }`}
+              >
+                <span className="font-bold">{frame.name}</span>
+                <span className="text-[11px] font-bold">
+                  {frame.resolved ? `returns ${frame.returnVal}` : "waiting..."}
+                </span>
+              </motion.div>
+            ))}
+          </AnimatePresence>
 
           {(activeStep.frames || []).length === 0 && (
             <span className="text-slate-500 text-xs italic my-auto">

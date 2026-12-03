@@ -21,8 +21,21 @@ import { DSVHome } from "../components/DSVHome";
 describe("DSV Component Smoke Tests", () => {
   let container = null;
   let root = null;
+  let origAnimate = null;
 
   beforeEach(() => {
+    origAnimate = Element.prototype.animate;
+    Element.prototype.animate = () => ({
+      finished: Promise.resolve(),
+      cancel: () => {},
+      play: () => {},
+      pause: () => {},
+      finish: () => {},
+      onfinish: null,
+      oncancel: null,
+      currentTime: 0,
+      playState: "finished",
+    });
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -34,6 +47,7 @@ describe("DSV Component Smoke Tests", () => {
     });
     container.remove();
     container = null;
+    Element.prototype.animate = origAnimate;
   });
 
   it("renders DSVHome and DSVPage without throwing", () => {

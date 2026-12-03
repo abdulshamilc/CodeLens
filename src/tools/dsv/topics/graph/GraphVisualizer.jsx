@@ -2,6 +2,7 @@
 // Highly animated Graph visualizer with glowing edge paths, traveling orb, and live queue/stack
 
 import React, { useState, useEffect, useMemo } from "react";
+import { motion } from "framer-motion";
 import { DSVStepController } from "../../components/DSVStepController";
 import {
   DEFAULT_GRAPH_NODES,
@@ -226,15 +227,17 @@ export function GraphVisualizer({ type = "undirected" }) {
 
               return (
                 <g key={eIdx}>
-                  <line
+                  <motion.line
                     x1={u.x}
                     y1={u.y}
                     x2={v.x}
                     y2={v.y}
-                    stroke={isEdgeActive ? "#38bdf8" : "#334155"}
-                    strokeWidth={isEdgeActive ? 3.5 : 1.5}
+                    animate={{
+                      stroke: isEdgeActive ? "#38bdf8" : "#334155",
+                      strokeWidth: isEdgeActive ? 3.5 : 1.5,
+                    }}
+                    transition={{ duration: 0.24 }}
                     markerEnd={isDirected ? "url(#arrow)" : undefined}
-                    className="transition-colors duration-300"
                   />
                   {showWeights && (
                     <text
@@ -254,15 +257,21 @@ export function GraphVisualizer({ type = "undirected" }) {
 
             {/* Traveling Orb over Active Node */}
             {activeNodeCoord && (
-              <circle
-                cx={activeNodeCoord.x}
-                cy={activeNodeCoord.y}
+              <motion.circle
+                initial={false}
+                animate={{
+                  cx: activeNodeCoord.x,
+                  cy: activeNodeCoord.y,
+                }}
+                transition={{
+                  duration: Math.min(0.42, Math.max(0.18, (speed / 1000) * 0.65)),
+                  ease: [0.22, 1, 0.36, 1],
+                }}
                 r={24}
                 fill="none"
                 stroke="#f59e0b"
                 strokeWidth="2.5"
                 strokeDasharray="4 2"
-                className="animate-spin"
               />
             )}
 

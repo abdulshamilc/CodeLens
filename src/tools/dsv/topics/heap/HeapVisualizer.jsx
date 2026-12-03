@@ -2,6 +2,7 @@
 // Progressive, beginner-friendly Binary Heap visualizer with top explanation and step-by-step disclosure
 
 import React, { useState, useEffect, useMemo } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { DSVStepController } from "../../components/DSVStepController";
 import { DSV_COLORS } from "../../types";
 import {
@@ -223,20 +224,37 @@ export function HeapVisualizer({ type = "min" }) {
                 const status = activeStep.highlights?.[n.idx] || "default";
                 let fill = "#0f172a";
                 let stroke = "#3b82f6";
+                let scale = 1;
                 if (status === "active") {
                   fill = "rgba(56, 189, 248, 0.4)";
                   stroke = "#38bdf8";
+                  scale = 1.08;
                 } else if (status === "comparing") {
                   fill = "rgba(245, 158, 11, 0.4)";
                   stroke = "#f59e0b";
+                  scale = 1.08;
                 } else if (status === "swapping") {
                   fill = "rgba(249, 115, 22, 0.5)";
                   stroke = "#f97316";
+                  scale = 1.14;
                 }
 
                 return (
-                  <g key={n.id} className="transition-all duration-300">
-                    <circle cx={n.x} cy={n.y} r={17} fill={fill} stroke={stroke} strokeWidth={2.5} />
+                  <motion.g
+                    key={n.id}
+                    initial={{ opacity: 0, scale: 0.7 }}
+                    animate={{ opacity: 1, scale }}
+                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ transformOrigin: `${n.x}px ${n.y}px` }}
+                  >
+                    <motion.circle
+                      cx={n.x}
+                      cy={n.y}
+                      r={17}
+                      animate={{ fill, stroke }}
+                      transition={{ duration: 0.22 }}
+                      strokeWidth={2.5}
+                    />
                     <text
                       x={n.x}
                       y={n.y + 4}
@@ -258,7 +276,7 @@ export function HeapVisualizer({ type = "min" }) {
                     >
                       [{n.idx}]
                     </text>
-                  </g>
+                  </motion.g>
                 );
               })}
             </svg>
@@ -271,31 +289,52 @@ export function HeapVisualizer({ type = "min" }) {
             Array Representation (Left: 2i+1, Right: 2i+2)
           </span>
           <div className="flex items-center justify-center gap-1.5 flex-wrap">
-            {currentHeap.map((val, idx) => {
-              const status = activeStep.highlights?.[idx] || "default";
-              let border = DSV_COLORS.default;
-              let bg = "rgba(15, 23, 42, 0.6)";
+            <AnimatePresence mode="popLayout">
+              {currentHeap.map((val, idx) => {
+                const status = activeStep.highlights?.[idx] || "default";
+                let border = DSV_COLORS.default;
+                let bg = "rgba(15, 23, 42, 0.6)";
+                let yOffset = 0;
+                let scale = 1;
 
-              if (status === "active") {
-                border = DSV_COLORS.active;
-                bg = "rgba(56, 189, 248, 0.3)";
-              } else if (status === "swapping") {
-                border = DSV_COLORS.swapping;
-                bg = "rgba(249, 115, 22, 0.4)";
-              }
+                if (status === "active") {
+                  border = DSV_COLORS.active;
+                  bg = "rgba(56, 189, 248, 0.3)";
+                  yOffset = -5;
+                  scale = 1.06;
+                } else if (status === "comparing") {
+                  border = DSV_COLORS.comparing;
+                  bg = "rgba(245, 158, 11, 0.3)";
+                  yOffset = -5;
+                  scale = 1.05;
+                } else if (status === "swapping") {
+                  border = DSV_COLORS.swapping;
+                  bg = "rgba(249, 115, 22, 0.4)";
+                  yOffset = -8;
+                  scale = 1.1;
+                }
 
-              return (
-                <div key={idx} className="flex flex-col items-center gap-0.5">
-                  <div
-                    className="w-10 h-10 rounded-lg border-2 flex items-center justify-center font-mono font-bold text-xs text-slate-100 shadow-sm transition-all"
-                    style={{ borderColor: border, backgroundColor: bg }}
+                return (
+                  <motion.div
+                    key={`${idx}-${val}`}
+                    layout
+                    initial={{ opacity: 0, scale: 0.85 }}
+                    animate={{ opacity: 1, y: yOffset, scale }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                    className="flex flex-col items-center gap-0.5"
                   >
-                    {val}
-                  </div>
-                  <span className="text-[9px] font-mono text-slate-500">[{idx}]</span>
-                </div>
-              );
-            })}
+                    <div
+                      className="w-10 h-10 rounded-lg border-2 flex items-center justify-center font-mono font-bold text-xs text-slate-100 shadow-sm transition-colors duration-200"
+                      style={{ borderColor: border, backgroundColor: bg }}
+                    >
+                      {val}
+                    </div>
+                    <span className="text-[9px] font-mono text-slate-500">[{idx}]</span>
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
           </div>
         </div>
       </div>
